@@ -1,0 +1,27 @@
+services:
+  mongo:
+    image: mongo:6
+    restart: unless-stopped
+    volumes:
+      - datos_mongo:/data/db
+
+  backend:
+    build: .
+    restart: unless-stopped
+    environment:
+      PORT: 4000
+      DB_URL: mongodb://mongo:27017/crud-mean
+      JWT_SECRET: ${JWT_SECRET:-clave-local-solo-pruebas}
+    depends_on:
+      - mongo
+
+  frontend:
+    build: ./front/react-jwt-auth
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8083:80"
+    depends_on:
+      - backend
+
+volumes:
+  datos_mongo:
