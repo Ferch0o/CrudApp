@@ -1,4 +1,4 @@
-import * as Heros from "./heros.dao.js"
+import { herosMOdel as Heros } from "./heros.dao.js"
 
 export const createHero = function (req, res, next) {
     var hero = {
