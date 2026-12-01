@@ -2,54 +2,49 @@ import React, { Component } from "react";
 import UserService from "../services/user-service";
 
 export default class Home extends Component {
-  constructor(props) {
-    super(props);
-
-    this.state = {
-      content: []
-    };
-  }
+  state = {
+    content: [],
+    error: ""
+  };
 
   componentDidMount() {
     UserService.getPublicContent().then(
       response => {
         this.setState({
-          content: response.data
+          content: response.data.heros || []
         });
       },
       error => {
         this.setState({
-          content:
-            (error.response && error.response.data) ||
-            error.message ||
-            error.toString()
+          error: error.message,
+          content: []
         });
       }
     );
   }
 
-
   render() {
     return (
       <div className="container">
-        {this.state.content.map((item) => (
-        <header className="jumbotron">
-          <div className="row justify-content-between">
-            <h3>{item.title}</h3>
-            <h3 className="float-right">Created By: {item.createdBy}</h3>
+        <h2>Registros del sistema</h2>
 
+        {this.state.error && (
+          <p className="alert alert-danger">
+            {this.state.error}
+          </p>
+        )}
 
+        {this.state.content.length === 0 && !this.state.error && (
+          <p>No hay registros todavía.</p>
+        )}
+
+        {this.state.content.map((item, index) => (
+          <div className="card mb-3" key={item._id || index}>
+            <div className="card-body">
+              <h4>{item.name}</h4>
+              <p>{item.description}</p>
+            </div>
           </div>
-           <hr />
-
-
-          <h3>Content of Post</h3>
-          <br />
-          <h4>{item.content}</h4>
-          <br />
-          <b className="float-right">{item.createdAt.split("T")[0]}</b>
-
-        </header>
         ))}
       </div>
     );
